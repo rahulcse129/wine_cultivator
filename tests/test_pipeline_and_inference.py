@@ -124,6 +124,26 @@ def test_predict_cli_success_and_validation_errors(
     assert exit_nan == 1
 
 
+def test_fastapi_dashboard_results_and_figures() -> None:
+    client = TestClient(app)
+
+    home_resp = client.get("/")
+    assert home_resp.status_code == 200
+    assert "Wine Cultivar Classification Dashboard" in home_resp.text
+
+    results_resp = client.get("/api/results")
+    assert results_resp.status_code == 200
+    payload = results_resp.json()
+    assert payload["metrics"]["selected_model"] == "LogisticRegression (C=1.0, scaled)"
+    assert len(payload["cv_results"]) == 9
+    assert len(payload["figures"]) == 6
+    assert set(payload["presets"].keys()) == {"class_0", "class_1", "class_2", "borderline_134"}
+
+    fig_resp = client.get("/figures/01_class_distribution.png")
+    assert fig_resp.status_code == 200
+    assert fig_resp.headers["content-type"].startswith("image/png")
+
+
 def test_fastapi_health_and_predict(sample_features: list[float]) -> None:
     client = TestClient(app)
 

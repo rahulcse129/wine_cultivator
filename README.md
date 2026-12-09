@@ -50,12 +50,13 @@ python predict.py --features 14.1 2.16 2.3 18.0 105.0 2.95 3.32 0.22 2.38 5.75 1
 Required feature order (13 values):
 `alcohol`, `malic_acid`, `ash`, `alcalinity_of_ash`, `magnesium`, `total_phenols`, `flavanoids`, `nonflavanoid_phenols`, `proanthocyanins`, `color_intensity`, `hue`, `od280/od315_of_diluted_wines`, `proline`.
 
-### Optional Bonus (+5 Marks): FastAPI `/predict` Endpoint (`app.py`)
-Start the API server:
+### Optional Bonus (+5 Marks): FastAPI `/predict` Endpoint & Single-Page Dashboard (`app.py`)
+Start the API & web UI server:
 ```bash
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
-Test `/health` and `/predict`:
+Open the single-page results & live-inference dashboard in your browser at `http://127.0.0.1:8000/`.
+Test `/health` and `/predict` directly:
 ```bash
 curl http://127.0.0.1:8000/health
 curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"features\": [14.1, 2.16, 2.3, 18.0, 105.0, 2.95, 3.32, 0.22, 2.38, 5.75, 1.25, 3.17, 1510.0]}"

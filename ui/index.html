@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wine Cultivar Classification — Set B Results & Inference</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --radius: 12px;
+      --font: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 22px 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(52, 211, 153, 0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .pill.good {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 750;
+      margin: 4px 0;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 980px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.row-winner { background: var(--green-soft); }
+    tr.row-ablation { background: var(--red-soft); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-win { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .badge-abl { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
+
+    .cm-table th, .cm-table td {
+      text-align: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+    .cm-diag { background: rgba(56, 189, 248, 0.18); font-weight: 700; color: var(--accent); }
+    .cm-err { background: var(--amber-soft); font-weight: 700; color: var(--amber); }
+
+    .callout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .callout {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+    .callout strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .callout span { color: var(--muted); }
+
+    /* Live Predict Panel */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button {
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); background: var(--accent-soft); }
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+
+    .features-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .field input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+
+    .predict-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.83rem;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    .error-box {
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--red);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-top: 12px;
+    }
+
+    /* Figures Gallery */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .fig-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .fig-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .fig-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: contain;
+      background: #ffffff;
+      display: block;
+    }
+    .fig-meta { padding: 12px 14px; }
+    .fig-meta h3 { margin: 0 0 4px; font-size: 0.92rem; }
+    .fig-meta p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      max-width: 1080px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .modal-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      background: #fff;
+      border-radius: 8px;
+    }
+    .modal-caption { margin-top: 8px; font-size: 0.88rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <span class="hero-tag">Technical Assessment • Set B</span>
+        <h1>Wine Cultivar Classification Dashboard</h1>
+        <p class="subtitle">
+          Leakage-safe 80/20 stratified pipeline, 5-fold CV comparison, error analysis &amp; live <code>/predict</code> inference.
+        </p>
+      </div>
+      <div class="hero-badges" id="hero-badges">
+        <span class="pill">Loading results…</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>5-Fold Stratified Cross-Validation &amp; Scaling Ablation</h2>
+        <p class="card-desc">Evaluated on 142 training samples (<code>StratifiedKFold(n_splits=5, shuffle=True, random_state=42)</code>).</p>
+        <div style="overflow-x:auto;">
+          <table id="cv-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">CV Accuracy</th>
+                <th class="num">CV Macro F1</th>
+                <th class="num">Precision</th>
+                <th class="num">Recall</th>
+                <th class="num">Fit (ms)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Held-Out Test Evaluation (n = 36)</h2>
+        <p class="card-desc">3×3 Confusion Matrix &amp; per-class precision / recall / F1 on unseen test split.</p>
+        <table class="cm-table" id="cm-table"></table>
+        <div style="margin-top:14px; overflow-x:auto;">
+          <table id="class-report-table">
+            <thead>
+              <tr>
+                <th>Cultivar</th>
+                <th class="num">Precision</th>
+                <th class="num">Recall</th>
+                <th class="num">F1</th>
+                <th class="num">Support</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-equal">
+      <div class="card">
+        <h2>Error Analysis &amp; Small-Sample Uncertainty</h2>
+        <p class="card-desc">Test + 5-fold out-of-fold (OOF) misclassifications and single-sample variance.</p>
+        <div id="error-analysis-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Special Reasoning: <code>color_intensity × 1000</code> Scaling Experiment</h2>
+        <p class="card-desc">Empirical verification of feature-scale sensitivity and inference unit mismatch.</p>
+        <div id="scaling-experiment-box"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:20px;">
+      <h2>Interactive Live Inference (<code>POST /predict</code>)</h2>
+      <p class="card-desc">Load a verified sample or edit all 13 ordered chemical measurements to run live pipeline inference.</p>
+
+      <div class="preset-bar">
+        <button type="button" onclick="loadPreset('class_0')">Load Cultivar 0</button>
+        <button type="button" onclick="loadPreset('class_1')">Load Cultivar 1</button>
+        <button type="button" onclick="loadPreset('class_2')">Load Cultivar 2</button>
+        <button type="button" onclick="loadPreset('borderline_134')">Load Borderline Sample (#134, True: class_2)</button>
+        <button type="button" onclick="testInvalidInput()">Test Validation (12 features)</button>
+        <button type="button" class="primary" onclick="runPredict()">Predict Cultivar</button>
+      </div>
+
+      <form id="features-form" class="features-form" onsubmit="event.preventDefault(); runPredict();"></form>
+      <div id="predict-output"></div>
+    </section>
+
+    <section class="card">
+      <h2>Exploratory Data Analysis &amp; Evaluation Figures</h2>
+      <p class="card-desc">Click any chart to enlarge.</p>
+      <div class="figures-grid" id="figures-grid"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="img-modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modal-img" src="" alt="" />
+      <div class="modal-caption" id="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let appData = null;
+
+    function fmt(n, digits = 4) {
+      return Number(n).toFixed(digits);
+    }
+
+    function openModal(url, caption) {
+      document.getElementById("modal-img").src = url;
+      document.getElementById("modal-caption").textContent = caption;
+      document.getElementById("img-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("img-modal").classList.remove("open");
+    }
+
+    function loadPreset(key) {
+      if (!appData || !appData.presets[key]) return;
+      const vals = appData.presets[key];
+      appData.feature_names.forEach((name, i) => {
+        const el = document.getElementById(`feat-${i}`);
+        if (el) el.value = vals[i];
+      });
+      runPredict();
+    }
+
+    async function runPredict(customPayload = null) {
+      const out = document.getElementById("predict-output");
+      let features;
+      if (customPayload !== null) {
+        features = customPayload;
+      } else {
+        features = appData.feature_names.map((_, i) => {
+          const raw = document.getElementById(`feat-${i}`).value.trim();
+          const num = Number(raw);
+          return raw === "" || Number.isNaN(num) ? raw : num;
+        });
+      }
+
+      try {
+        const resp = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          out.innerHTML = `<div class="error-box"><strong>HTTP ${resp.status} Validation Error:</strong> ${JSON.stringify(data.detail)}</div>`;
+          return;
+        }
+        const bars = Object.entries(data.probabilities)
+          .map(([label, prob]) => `
+            <div class="prob-row">
+              <strong>${label}</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${(prob * 100).toFixed(1)}%"></div></div>
+              <span>${(prob * 100).toFixed(2)}%</span>
+            </div>
+          `)
+          .join("");
+
+        out.innerHTML = `
+          <div class="predict-result">
+            <div>
+              Predicted Cultivar: <span class="badge badge-win" style="font-size:0.9rem;padding:4px 10px;">
+                ID ${data.cultivar_id} (${data.cultivar_label})
+              </span>
+            </div>
+            ${bars}
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="error-box">Request failed: ${err.message}</div>`;
+      }
+    }
+
+    function testInvalidInput() {
+      const partial = appData.presets.class_0.slice(0, 12);
+      runPredict(partial);
+    }
+
+    async function init() {
+      const resp = await fetch("/api/results");
+      if (!resp.ok) {
+        document.getElementById("hero-badges").innerHTML = `<span class="pill">Error loading /api/results</span>`;
+        return;
+      }
+      appData = await resp.json();
+      const m = appData.metrics;
+      const testM = m.held_out_test_metrics;
+      const eda = appData.eda;
+
+      // Hero badges
+      document.getElementById("hero-badges").innerHTML = `
+        <span class="pill good">Winner: ${m.selected_model}</span>
+        <span class="pill">Test Accuracy: ${(testM.accuracy * 100).toFixed(2)}% (35/36)</span>
+        <span class="pill">Macro F1: ${fmt(testM.macro_f1)}</span>
+      `;
+
+      // KPIs
+      const bestCv = appData.cv_results.find(r => r.model === m.selected_model);
+      const unscaled = appData.cv_results.find(r => r.is_ablation);
+      const scaledK5 = appData.cv_results.find(r => r.model === "KNN (k=5, scaled)");
+      const scalingGain = ((scaledK5.cv_macro_f1_mean - unscaled.cv_macro_f1_mean) * 100).toFixed(2);
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Dataset &amp; Split</div>
+          <div class="kpi-value">${eda.n_samples} × ${eda.n_features}</div>
+          <div class="kpi-sub">${m.train_samples} train / ${m.test_samples} test • ${eda.total_missing_values} missing • ${eda.duplicate_rows} dupes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Best 5-Fold CV Macro F1</div>
+          <div class="kpi-value" style="color:var(--green);">${fmt(bestCv.cv_macro_f1_mean)}</div>
+          <div class="kpi-sub">± ${fmt(bestCv.cv_macro_f1_std)} (${m.selected_model})</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Held-Out Test Accuracy</div>
+          <div class="kpi-value" style="color:var(--accent);">${(testM.accuracy * 100).toFixed(2)}%</div>
+          <div class="kpi-sub">95% Wilson CI: [${(testM.wilson_95_ci_accuracy[0] * 100).toFixed(1)}%, ${(testM.wilson_95_ci_accuracy[1] * 100).toFixed(1)}%]</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Feature Scaling Lift (KNN k=5)</div>
+          <div class="kpi-value" style="color:var(--amber);">+${scalingGain} pts</div>
+          <div class="kpi-sub">Macro F1 ${fmt(unscaled.cv_macro_f1_mean)} → ${fmt(scaledK5.cv_macro_f1_mean)}</div>
+        </div>
+      `;
+
+      // CV Table
+      const cvBody = document.querySelector("#cv-table tbody");
+      cvBody.innerHTML = appData.cv_results
+        .map(row => {
+          const isWin = row.model === m.selected_model;
+          const isAbl = row.is_ablation;
+          const cls = isWin ? "row-winner" : isAbl ? "row-ablation" : "";
+          const badge = isWin
+            ? `<span class="badge badge-win">SELECTED</span>`
+            : isAbl
+            ? `<span class="badge badge-abl">UNSCALED</span>`
+            : "";
+          return `
+            <tr class="${cls}">
+              <td>${row.model}${badge}</td>
+              <td class="num">${fmt(row.cv_accuracy_mean)} ± ${fmt(row.cv_accuracy_std)}</td>
+              <td class="num"><strong>${fmt(row.cv_macro_f1_mean)}</strong> ± ${fmt(row.cv_macro_f1_std)}</td>
+              <td class="num">${fmt(row.cv_macro_precision_mean)}</td>
+              <td class="num">${fmt(row.cv_macro_recall_mean)}</td>
+              <td class="num">${Number(row.fit_time_ms_mean).toFixed(2)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // Confusion Matrix
+      const cm = testM.confusion_matrix;
+      const labels = appData.target_names;
+      const cmHtml = `
+        <thead>
+          <tr>
+            <th>True \\ Pred</th>
+            ${labels.map(l => `<th>${l}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${cm.map((row, rIdx) => `
+            <tr>
+              <th>${labels[rIdx]}</th>
+              ${row.map((val, cIdx) => {
+                const cellClass = rIdx === cIdx ? "cm-diag" : val > 0 ? "cm-err" : "";
+                return `<td class="${cellClass}">${val}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+      document.getElementById("cm-table").innerHTML = cmHtml;
+
+      // Per-class report
+      const cr = testM.classification_report;
+      document.querySelector("#class-report-table tbody").innerHTML = labels
+        .map(l => `
+          <tr>
+            <td><strong>${l}</strong></td>
+            <td class="num">${fmt(cr[l].precision)}</td>
+            <td class="num">${fmt(cr[l].recall)}</td>
+            <td class="num">${fmt(cr[l]["f1-score"])}</td>
+            <td class="num">${cr[l].support}</td>
+          </tr>
+        `)
+        .join("") + `
+          <tr>
+            <td><strong>macro avg</strong></td>
+            <td class="num"><strong>${fmt(cr["macro avg"].precision)}</strong></td>
+            <td class="num"><strong>${fmt(cr["macro avg"].recall)}</strong></td>
+            <td class="num"><strong>${fmt(cr["macro avg"]["f1-score"])}</strong></td>
+            <td class="num"><strong>${cr["macro avg"].support}</strong></td>
+          </tr>
+        `;
+
+      // Error Analysis
+      const ea = m.error_analysis;
+      const testErrHtml = ea.held_out_test_errors.length
+        ? (() => {
+            const testErr = ea.held_out_test_errors[0];
+            return `Dataset index <code>${testErr.dataset_index}</code>: true <code>${testErr.true_class}</code> predicted as <code>${testErr.predicted_class}</code> (probs: [${testErr.probabilities.join(", ")}], margin: 0.0879).`;
+          })()
+        : "Zero held-out test errors.";
+      document.getElementById("error-analysis-box").innerHTML = `
+        <div class="callout-grid">
+          <div class="callout">
+            <strong>Single Held-Out Test Error (${ea.held_out_test_errors.length} / ${m.test_samples})</strong>
+            <span>${testErrHtml}</span>
+          </div>
+          <div class="callout">
+            <strong>5-Fold OOF Training Errors (${ea.oof_cv_errors.length} / ${m.train_samples})</strong>
+            <span>Indices ${ea.oof_cv_errors.map(e => `<code>#${e.dataset_index}</code> (${e.true_class}→${e.predicted_class})`).join(", ")}.</span>
+          </div>
+          <div class="callout">
+            <strong>Small-Sample Step Size</strong>
+            <span>Each test sample changes overall accuracy by <code>${(testM.single_sample_accuracy_step * 100).toFixed(2)}%</code> (1/36) and <code>class_2</code> recall by <code>10.0%</code> (1/10).</span>
+          </div>
+          <div class="callout">
+            <strong>CV-First Model Selection</strong>
+            <span><code>${m.best_knn_held_out_comparison.model}</code> hit 100% on the 36-row test set, yet Logistic Regression won 5-fold CV (0.9796 vs 0.9579).</span>
+          </div>
+        </div>
+      `;
+
+      // Color intensity scaling experiment
+      const exp = m.color_intensity_scaling_experiment;
+      document.getElementById("scaling-experiment-box").innerHTML = `
+        <div class="callout-grid">
+          <div class="callout">
+            <strong>Unscaled KNN Retrained (×1000)</strong>
+            <span><strong>${exp.unscaled_knn_prediction_flips_when_retrained} / ${exp.test_set_size}</strong> test predictions flipped because Euclidean distance became dominated by <code>color_intensity</code>.</span>
+          </div>
+          <div class="callout">
+            <strong>Scaled KNN Retrained (×1000)</strong>
+            <span><strong style="color:var(--green);">${exp.scaled_knn_prediction_flips_when_retrained} / ${exp.test_set_size}</strong> predictions flipped — <code>StandardScaler</code> is mathematically invariant to consistent unit rescaling.</span>
+          </div>
+          <div class="callout">
+            <strong>Inference-Only Unit Mismatch</strong>
+            <span><strong style="color:var(--red);">${exp.best_model_prediction_flips_under_inference_unit_mismatch} / ${exp.test_set_size}</strong> predictions flipped if test inputs arrive at ×1000 scale against a model trained on original units (accuracy drops to ${(exp.best_model_accuracy_under_inference_unit_mismatch * 100).toFixed(2)}%).</span>
+          </div>
+        </div>
+      `;
+
+      // Form inputs
+      const form = document.getElementById("features-form");
+      form.innerHTML = appData.feature_names
+        .map((name, i) => `
+          <div class="field">
+            <label for="feat-${i}" title="${name}">${i + 1}. ${name}</label>
+            <input id="feat-${i}" type="text" value="${appData.presets.class_0[i]}" />
+          </div>
+        `)
+        .join("");
+
+      // Figures gallery
+      const figuresGrid = document.getElementById("figures-grid");
+      figuresGrid.innerHTML = appData.figures
+        .map((fig, idx) => `
+          <div class="fig-card" data-fig-idx="${idx}">
+            <img src="${fig.url}" alt="${fig.title}" loading="lazy" />
+            <div class="fig-meta">
+              <h3>${fig.title}</h3>
+              <p>${fig.caption}</p>
+            </div>
+          </div>
+        `)
+        .join("");
+      figuresGrid.querySelectorAll(".fig-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const fig = appData.figures[Number(card.dataset.figIdx)];
+          openModal(fig.url, `${fig.title} — ${fig.caption}`);
+        });
+      });
+
+      // Run initial prediction for default preset
+      runPredict();
+    }
+
+    init();
+  </script>
+</body>
+</html>
