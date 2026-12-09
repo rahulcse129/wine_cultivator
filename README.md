@@ -2,6 +2,23 @@
 
 A reproducible, leakage-safe multiclass machine learning pipeline for classifying wine samples into three cultivars (`class_0`, `class_1`, `class_2`) from 13 chemical measurements using `sklearn.datasets.load_wine()`.
 
+**Live Interactive Results & Inference Dashboard:** https://dainty-beijinho-cb3bfb.netlify.app
+
+## Pipeline Architecture
+
+```mermaid
+flowchart LR
+    A["load_wine() Dataset: 178 samples x 13 features"] --> B["Stratified 80/20 Split (random_state=42)"]
+    B -->|"142 Train"| C["5-Fold StratifiedKFold: Pipeline(StandardScaler + Model)"]
+    B -->|"36 Held-Out Test"| D["Final Evaluation: 35/36 Acc = 97.22%, Macro F1 = 0.9710"]
+    C -->|"Select Best via CV Macro F1"| E["LogisticRegression (C=1.0, scaled): CV Macro F1 = 0.9796"]
+    E --> D
+    E --> F["artifacts/model.joblib"]
+    F --> G["CLI: predict.py (13-feature validation)"]
+    F --> H["FastAPI: app.py (/predict, /health, /)"]
+    F --> I["Static Export: export_static.py (Netlify Drop)"]
+```
+
 ---
 
 ## 1. System Requirements & Setup
@@ -62,6 +79,13 @@ curl http://127.0.0.1:8000/health
 curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"features\": [14.1, 2.16, 2.3, 18.0, 105.0, 2.95, 3.32, 0.22, 2.38, 5.75, 1.25, 3.17, 1510.0]}"
 ```
 
+### Static Deployment via Netlify Drop (`export_static.py`)
+Netlify Drop hosts static assets without a Python backend. Running the exporter generates `netlify_drop/` with embedded metrics, all 6 figures, and exact `StandardScaler` + `LogisticRegression` weights for in-browser inference:
+```bash
+python export_static.py
+```
+Deployed live at: https://dainty-beijinho-cb3bfb.netlify.app
+
 ### Run Automated Tests
 ```bash
 pytest -v tests/
@@ -87,11 +111,15 @@ pytest -v tests/
 1. **Severe magnitude disparity across chemical features:** `proline` spans `278.0` to `1680.0` (std `314.91`), whereas `nonflavanoid_phenols` spans `0.13` to `0.66` (std `0.12`). Without standardization, `proline` completely dominates Euclidean distances.
 2. **Strong collinearity among phenolic compounds and clear class separation:** `total_phenols` and `flavanoids` exhibit a high Pearson correlation (`r = 0.86`), and `flavanoids` strongly separates the three cultivars (`class_0` high, `class_1` intermediate, `class_2` low), while `proline` and `alcohol` further isolate `class_0` from `class_1` and `class_2`.
 
-Generated figures in `artifacts/figures/`:
-- `01_class_distribution.png`
-- `02_feature_distributions.png` (`alcohol`, `flavanoids`, `proline`)
-- `03_correlation_heatmap.png`
-- `04_discriminating_features_boxplot.png`
+### EDA Diagrams
+
+![Cultivar Class Distribution](artifacts/figures/01_class_distribution.png)
+
+![Distributions of Three Chemical Features](artifacts/figures/02_feature_distributions.png)
+
+![Feature Correlation Heatmap](artifacts/figures/03_correlation_heatmap.png)
+
+![Top 4 Discriminating Features](artifacts/figures/04_discriminating_features_boxplot.png)
 
 ---
 
@@ -121,6 +149,8 @@ Evaluated using `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` on 
 
 **Selection Decision:** `LogisticRegression (C=1.0, scaled)` was selected **prior to looking at the test set** because it achieved the highest 5-fold CV Macro F1 (`0.9796`) and lowest fold-to-fold variance (`± 0.0305`) among all candidates. Notice that removing `StandardScaler` from KNN (`k=5`) drops CV Macro F1 by **26.62 percentage points** (`0.9512` → `0.6850`).
 
+![5-Fold CV Model Comparison and Feature Scaling Ablation](artifacts/figures/05_cv_model_comparison_and_scaling_ablation.png)
+
 ---
 
 ## 6. Held-Out Test Evaluation & Error Analysis (Task 4)
@@ -145,6 +175,8 @@ class_0            12        0        0
 class_1             0       14        0
 class_2             0        1        9
 ```
+
+![Held-Out Test and 5-Fold OOF Confusion Matrices](artifacts/figures/06_confusion_matrix_and_oof_errors.png)
 
 ### Key Evaluation Discussions
 1. **Macro F1 vs. Overall Accuracy:** Overall accuracy weights every sample equally, so majority classes (`class_1`, 39.9%) contribute more to accuracy than minority classes (`class_2`, 27.0%). **Macro F1** computes the unweighted arithmetic mean of per-class F1 scores, ensuring poor performance on the smallest cultivar (`class_2`) cannot be masked by strong performance on `class_1`.
