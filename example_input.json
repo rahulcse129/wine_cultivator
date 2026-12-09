@@ -1,0 +1,80 @@
+{
+  "feature_order": [
+    "alcohol",
+    "malic_acid",
+    "ash",
+    "alcalinity_of_ash",
+    "magnesium",
+    "total_phenols",
+    "flavanoids",
+    "nonflavanoid_phenols",
+    "proanthocyanins",
+    "color_intensity",
+    "hue",
+    "od280/od315_of_diluted_wines",
+    "proline"
+  ],
+  "features": [
+    14.1,
+    2.16,
+    2.3,
+    18.0,
+    105.0,
+    2.95,
+    3.32,
+    0.22,
+    2.38,
+    5.75,
+    1.25,
+    3.17,
+    1510.0
+  ],
+  "expected_cultivar_for_default": "class_0",
+  "additional_examples": {
+    "class_0": [
+      14.1,
+      2.16,
+      2.3,
+      18.0,
+      105.0,
+      2.95,
+      3.32,
+      0.22,
+      2.38,
+      5.75,
+      1.25,
+      3.17,
+      1510.0
+    ],
+    "class_1": [
+      11.56,
+      2.05,
+      3.23,
+      28.5,
+      119.0,
+      3.18,
+      5.08,
+      0.47,
+      1.87,
+      6.0,
+      0.93,
+      3.69,
+      465.0
+    ],
+    "class_2": [
+      13.45,
+      3.7,
+      2.6,
+      23.0,
+      111.0,
+      1.7,
+      0.92,
+      0.43,
+      1.46,
+      10.68,
+      0.85,
+      1.56,
+      695.0
+    ]
+  }
+}

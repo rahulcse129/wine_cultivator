@@ -1,0 +1,10 @@
+model,is_ablation,cv_accuracy_mean,cv_accuracy_std,cv_macro_f1_mean,cv_macro_f1_std,cv_macro_precision_mean,cv_macro_recall_mean,fit_time_ms_mean
+Dummy (most_frequent),False,0.4012,0.0115,0.1909,0.0039,0.1337,0.3333,0.996
+"KNN (k=1, scaled)",False,0.9227,0.0375,0.9243,0.0401,0.9294,0.9359,4.189
+"KNN (k=3, scaled)",False,0.9369,0.0284,0.9387,0.0299,0.9407,0.948,5.597
+"KNN (k=5, scaled)",False,0.9507,0.0394,0.9512,0.0408,0.9526,0.9591,3.6
+"KNN (k=7, scaled)",False,0.9579,0.0453,0.9579,0.0463,0.9593,0.9652,4.796
+"KNN (k=9, scaled)",False,0.9507,0.0394,0.9512,0.0408,0.9526,0.9591,4.001
+"KNN (k=11, scaled)",False,0.9579,0.0453,0.9579,0.0463,0.9593,0.9652,5.197
+"LogisticRegression (C=1.0, scaled)",False,0.9791,0.031,0.9796,0.0305,0.9789,0.9828,12.4
+"Ablation: KNN (k=5, unscaled)",True,0.7047,0.0432,0.685,0.0384,0.7229,0.695,2.201

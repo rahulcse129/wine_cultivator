@@ -1,0 +1,171 @@
+{
+  "n_samples": 178,
+  "n_features": 13,
+  "feature_names": [
+    "alcohol",
+    "malic_acid",
+    "ash",
+    "alcalinity_of_ash",
+    "magnesium",
+    "total_phenols",
+    "flavanoids",
+    "nonflavanoid_phenols",
+    "proanthocyanins",
+    "color_intensity",
+    "hue",
+    "od280/od315_of_diluted_wines",
+    "proline"
+  ],
+  "target_names": [
+    "class_0",
+    "class_1",
+    "class_2"
+  ],
+  "total_missing_values": 0,
+  "duplicate_rows": 0,
+  "class_balance": {
+    "class_0": {
+      "count": 59,
+      "proportion": 0.3315
+    },
+    "class_1": {
+      "count": 71,
+      "proportion": 0.3989
+    },
+    "class_2": {
+      "count": 48,
+      "proportion": 0.2697
+    }
+  },
+  "top_discriminating_features": [
+    {
+      "feature": "flavanoids",
+      "anova_f_stat": 233.926,
+      "p_value": 3.5985858307145125e-50,
+      "min": 0.34,
+      "max": 5.08,
+      "mean": 2.029,
+      "std": 0.999
+    },
+    {
+      "feature": "proline",
+      "anova_f_stat": 207.92,
+      "p_value": 5.783168356104572e-47,
+      "min": 278.0,
+      "max": 1680.0,
+      "mean": 746.893,
+      "std": 314.907
+    },
+    {
+      "feature": "od280/od315_of_diluted_wines",
+      "anova_f_stat": 189.972,
+      "p_value": 1.3931049569459895e-44,
+      "min": 1.27,
+      "max": 4.0,
+      "mean": 2.612,
+      "std": 0.71
+    },
+    {
+      "feature": "alcohol",
+      "anova_f_stat": 135.078,
+      "p_value": 3.3195037955669626e-36,
+      "min": 11.03,
+      "max": 14.83,
+      "mean": 13.001,
+      "std": 0.812
+    },
+    {
+      "feature": "color_intensity",
+      "anova_f_stat": 120.664,
+      "p_value": 1.1620080219273173e-33,
+      "min": 1.28,
+      "max": 13.0,
+      "mean": 5.058,
+      "std": 2.318
+    },
+    {
+      "feature": "hue",
+      "anova_f_stat": 101.317,
+      "p_value": 5.917662216363004e-30,
+      "min": 0.48,
+      "max": 1.71,
+      "mean": 0.957,
+      "std": 0.229
+    },
+    {
+      "feature": "total_phenols",
+      "anova_f_stat": 93.733,
+      "p_value": 2.137670015437993e-28,
+      "min": 0.98,
+      "max": 3.88,
+      "mean": 2.295,
+      "std": 0.626
+    },
+    {
+      "feature": "malic_acid",
+      "anova_f_stat": 36.943,
+      "p_value": 4.127228798041551e-14,
+      "min": 0.74,
+      "max": 5.8,
+      "mean": 2.336,
+      "std": 1.117
+    },
+    {
+      "feature": "alcalinity_of_ash",
+      "anova_f_stat": 35.772,
+      "p_value": 9.444472938834062e-14,
+      "min": 10.6,
+      "max": 30.0,
+      "mean": 19.495,
+      "std": 3.34
+    },
+    {
+      "feature": "proanthocyanins",
+      "anova_f_stat": 30.271,
+      "p_value": 5.125358737545637e-12,
+      "min": 0.41,
+      "max": 3.58,
+      "mean": 1.591,
+      "std": 0.572
+    },
+    {
+      "feature": "nonflavanoid_phenols",
+      "anova_f_stat": 27.575,
+      "p_value": 3.8880409004793734e-11,
+      "min": 0.13,
+      "max": 0.66,
+      "mean": 0.362,
+      "std": 0.124
+    },
+    {
+      "feature": "ash",
+      "anova_f_stat": 13.313,
+      "p_value": 4.1499679747969955e-06,
+      "min": 1.36,
+      "max": 3.23,
+      "mean": 2.367,
+      "std": 0.274
+    },
+    {
+      "feature": "magnesium",
+      "anova_f_stat": 12.43,
+      "p_value": 8.963395439248843e-06,
+      "min": 70.0,
+      "max": 162.0,
+      "mean": 99.742,
+      "std": 14.282
+    }
+  ],
+  "feature_range_comparison": {
+    "largest_range_feature": "proline",
+    "proline_range": [
+      278.0,
+      1680.0
+    ],
+    "smallest_range_feature": "nonflavanoid_phenols",
+    "nonflavanoid_phenols_range": [
+      0.13,
+      0.66
+    ]
+  }
+}
