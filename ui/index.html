@@ -491,6 +491,57 @@
       runPredict();
     }
 
+    function predictStatic(features) {
+      const model = window.__STATIC_MODEL__;
+      if (!Array.isArray(features) || features.length !== model.feature_names.length) {
+        return {
+          ok: false,
+          status: 422,
+          detail: `Expected exactly ${model.feature_names.length} numeric features, got ${Array.isArray(features) ? features.length : typeof features}.`,
+        };
+      }
+      const nums = [];
+      for (let i = 0; i < features.length; i++) {
+        const val = features[i];
+        if (typeof val !== "number" || !Number.isFinite(val)) {
+          return {
+            ok: false,
+            status: 422,
+            detail: `Invalid non-numeric or non-finite value at index ${i} (${model.feature_names[i]}).`,
+          };
+        }
+        nums.push(val);
+      }
+
+      const z = nums.map((x, i) => (x - model.mean[i]) / model.scale[i]);
+      const logits = model.coef.map((row, c) =>
+        row.reduce((acc, w, i) => acc + w * z[i], model.intercept[c])
+      );
+      const maxLogit = Math.max(...logits);
+      const exps = logits.map(v => Math.exp(v - maxLogit));
+      const sumExp = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sumExp);
+
+      let bestIdx = 0;
+      for (let i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
+      }
+
+      const probMap = {};
+      model.target_names.forEach((name, i) => {
+        probMap[name] = Number(probs[i].toFixed(6));
+      });
+
+      return {
+        ok: true,
+        data: {
+          cultivar_id: bestIdx,
+          cultivar_label: model.target_names[bestIdx],
+          probabilities: probMap,
+        },
+      };
+    }
+
     async function runPredict(customPayload = null) {
       const out = document.getElementById("predict-output");
       let features;
@@ -505,14 +556,28 @@
       }
 
       try {
-        const resp = await fetch("/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ features }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          out.innerHTML = `<div class="error-box"><strong>HTTP ${resp.status} Validation Error:</strong> ${JSON.stringify(data.detail)}</div>`;
+        let ok = false;
+        let status = 200;
+        let data = null;
+
+        if (window.__STATIC_MODEL__) {
+          const res = predictStatic(features);
+          ok = res.ok;
+          status = res.status || 200;
+          data = res.ok ? res.data : { detail: res.detail };
+        } else {
+          const resp = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ features }),
+          });
+          ok = resp.ok;
+          status = resp.status;
+          data = await resp.json();
+        }
+
+        if (!ok) {
+          out.innerHTML = `<div class="error-box"><strong>HTTP ${status} Validation Error:</strong> ${JSON.stringify(data.detail)}</div>`;
           return;
         }
         const bars = Object.entries(data.probabilities)
@@ -546,12 +611,16 @@
     }
 
     async function init() {
-      const resp = await fetch("/api/results");
-      if (!resp.ok) {
-        document.getElementById("hero-badges").innerHTML = `<span class="pill">Error loading /api/results</span>`;
-        return;
+      if (window.__STATIC_RESULTS__) {
+        appData = window.__STATIC_RESULTS__;
+      } else {
+        const resp = await fetch("/api/results");
+        if (!resp.ok) {
+          document.getElementById("hero-badges").innerHTML = `<span class="pill">Error loading /api/results</span>`;
+          return;
+        }
+        appData = await resp.json();
       }
-      appData = await resp.json();
       const m = appData.metrics;
       const testM = m.held_out_test_metrics;
       const eda = appData.eda;
